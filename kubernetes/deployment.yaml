@@ -21,9 +21,23 @@ spec:
         - name: sre-app
           image: sre-app:v1
           imagePullPolicy: Never
+          
+          envFrom:
+            - configMapRef:
+                name: sre-app-config
+            - secretRef:
+                name: sre-app-secret
 
           ports:
             - containerPort: 5001
+          
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"
 
           readinessProbe:
             httpGet:
