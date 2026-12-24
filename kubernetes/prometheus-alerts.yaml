@@ -1,0 +1,51 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: sre-app-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: sre-app.rules
+      rules:
+        - alert: ApplicationTargetDown
+          expr: up{service="sre-app-service"} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "SRE application is down"
+            description: "Prometheus cannot scrape the SRE application."
+        - alert: KubernetesPodRestarting
+          expr: increase(kube_pod_container_status_restarts_total{namespace="default"}[5m]) > 3
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Kubernetes container restarting"
+            description: "A container has restarted more that three times in five minutes."
+        - alert: KubernetesPodNotReady
+          expr: kube_pod_status_ready{namespace="default", condition="True"} == 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Kubernetes pod is not ready"
+            description: "A pod in the default namespace is not ready."
+        - alert: HighContainerCPU
+          expr: sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="default", container!="", image!=""}[5m])) > 0.8
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High container CPU usage"
+            description: "A container is using more than 0.8 CPU cores."    
+        - alert: HighContainerMemory
+          expr: container_memory_working_set_bytes{namespace="default", container!="", image!=""} > 200000000
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High container memory usage"
+            description: "A container is using more than 200MB of memory."
