@@ -3,6 +3,8 @@ kind: Service
 
 metadata:
   name: sre-app-service
+  labels: 
+    monitor: sre-app
 
 spec:
   type: ClusterIP
@@ -11,6 +13,7 @@ spec:
     app: sre-app
 
   ports:
-  - protocol: TCP
+  - name: http
+    protocol: TCP
     port: 5001
     targetPort: 5001
